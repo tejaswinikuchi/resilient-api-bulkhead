@@ -13,13 +13,33 @@ Observability via metrics endpoint - Docker containerization
 
 ------------------------------------------------------------------------
 
-# Architecture
+## Architecture
 
-Client Request ↓ FastAPI Service ↓ Tenant Identification (X-Tenant-Tier
-Header) ↓ Bulkhead Isolation ↓ Separate DB Pools ↓ PostgreSQL
+Client Request  
+↓  
+FastAPI API Service  
+↓  
+Tenant Identification (`X-Tenant-Tier` Header)  
+↓  
+Bulkhead Resource Isolation  
 
-Each tier has: - Separate connection pool - Independent circuit
-breaker - Different rate limits
+Each tenant tier is isolated using:
+
+- Separate **database connection pools**
+- Independent **circuit breakers**
+- Tier-specific **rate limiting**
+
+Processing Flow:
+
+Client → FastAPI Router → Tier Detection →  
+Bulkhead Isolation →  
+Connection Pool (Free / Pro / Enterprise) →  
+PostgreSQL Database  
+
+Observability:
+
+The system exposes a monitoring endpoint:
+
 
 ------------------------------------------------------------------------
 
@@ -146,9 +166,14 @@ Example response:
       }
     }
 
-This endpoint shows: - connection pool usage - thread pool size -
-circuit breaker state
 
+This endpoint reports:
+
+- connection pool limits
+- thread pool sizes
+- circuit breaker states
+
+This design ensures that **traffic spikes from lower tiers cannot impact higher-tier customers**, maintaining SLA guarantees in a multi-tenant SaaS environment.
 ------------------------------------------------------------------------
 
 # Load Testing
